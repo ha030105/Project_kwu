@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f2f3ed">
+	<meta name="description" content="포모도로 타이머, 할 일 목록, 분위기 음향을 제공하는 차분하고 집중적인 학습 공간입니다.">
+	<title>포커스스페이스 - 스마트 학습 허브</title>
+	<link rel="stylesheet" href="style.css">
+	<script src="script.js" defer></script>
+</head>
+<body>
+	<div class="app-shell">
+		<header class="topbar">
+			<a class="brand" href="#top" aria-label="포커스스페이스 홈">
+				<span class="brand-mark" aria-hidden="true">f.</span>
+				<span class="brand-copy"><strong>포커스스페이스</strong><small>스마트 학습 허브</small></span>
+			</a>
+			<div class="header-tools">
+				<span class="date-label" id="today-label"></span>
+				<button class="theme-toggle" id="theme-toggle" type="button" aria-label="색상 테마 전환" title="색상 테마 전환">
+					<span class="theme-icon" aria-hidden="true">☾</span>
+					<span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+				</button>
+			</div>
+		</header>
+
+		<main id="top">
+			<section class="welcome-row" aria-labelledby="welcome-title">
+				<div>
+					<p class="eyebrow">나만의 차분한 공간</p>
+					<h1 id="welcome-title"><span>깊은 집중</span>을 위한 시간</h1>
+					<p class="welcome-note">.</p>
+				</div>
+				<div class="now-chip"><span class="live-dot" aria-hidden="true"></span><span id="session-label">시작할 준비가 되었어요</span></div>
+			</section>
+
+			<div class="dashboard-grid">
+				<section class="timer-panel panel" aria-labelledby="timer-heading">
+					<div class="panel-heading timer-heading-row">
+						<div>
+							<p class="eyebrow">소중한 시간 활용하기</p>
+							<h2 id="timer-heading">집중 타이머</h2>
+						</div>
+						<span class="cycle-count" id="cycle-count">회차 01</span>
+					</div>
+
+					<div class="mode-tabs" role="tablist" aria-label="타이머 모드">
+						<button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="focus">집중</button>
+						<button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="shortBreak">짧은 휴식</button>
+						<button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="longBreak">긴 휴식</button>
+					</div>
+
+					<div class="timer-face">
+						<svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+							<circle class="ring-track" cx="130" cy="130" r="116"></circle>
+							<circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="116"></circle>
+						</svg>
+						<div class="timer-readout">
+							<span class="timer-caption" id="timer-caption">집중할 시간</span>
+							<span class="timer-time" id="timer-display" role="timer" aria-live="off">25:00</span>
+							<span class="timer-subtitle" id="timer-subtitle">한 번에 한 가지씩.</span>
+						</div>
+					</div>
+
+					<div class="timer-controls">
+						<button class="button button-primary" id="start-button" type="button"><span aria-hidden="true">▶</span> 집중 시작</button>
+						<button class="button button-secondary" id="reset-button" type="button" aria-label="타이머 초기화">↺ <span>초기화</span></button>
+						<button class="button button-icon" id="skip-button" type="button" aria-label="다음 타이머로 건너뛰기" title="다음 타이머로 건너뛰기">⇥</button>
+					</div>
+
+					<details class="timer-settings">
+						<summary><span aria-hidden="true">⚙</span> 타이머 설정</summary>
+						<div class="settings-fields">
+							<label>집중 <span class="input-with-unit"><input id="focus-minutes" type="number" min="1" max="180" inputmode="numeric"><span>분</span></span></label>
+							<label>짧은 휴식 <span class="input-with-unit"><input id="shortBreak-minutes" type="number" min="1" max="60" inputmode="numeric"><span>분</span></span></label>
+							<label>긴 휴식 <span class="input-with-unit"><input id="longBreak-minutes" type="number" min="1" max="90" inputmode="numeric"><span>분</span></span></label>
+						</div>
+						<p class="settings-hint">변경 사항은 즉시 적용되며 이 기기에 저장됩니다.</p>
+					</details>
+				</section>
+
+				<div class="right-column">
+					<section class="stats-panel panel" aria-labelledby="stats-heading">
+						<div class="panel-heading compact-heading">
+							<div><p class="eyebrow">작은 진전이 쌓입니다</p><h2 id="stats-heading">깊은 집중 기록</h2></div>
+							<span class="stats-spark" aria-hidden="true">✳</span>
+						</div>
+						<div class="stats-grid">
+							<div class="stat-item"><span class="stat-number" id="minutes-today">0분</span><span class="stat-label">오늘</span></div>
+							<div class="stat-item"><span class="stat-number" id="minutes-week">0분</span><span class="stat-label">이번 주</span></div>
+							<div class="stat-item"><span class="stat-number" id="minutes-month">0분</span><span class="stat-label">이번 달</span></div>
+						</div>
+						<div class="daily-track" aria-label="오늘 집중 세션 진행률"><span id="daily-progress"></span></div>
+						<p class="daily-caption" id="daily-caption">첫 집중 세션을 시작해 보세요.</p>
+					</section>
+
+					<section class="sound-panel panel" aria-labelledby="sound-heading">
+						<div class="panel-heading compact-heading">
+							<div><p class="eyebrow">분위기 설정하기</p><h2 id="sound-heading">배경음</h2></div>	
+							<div class="sound-header-actions">
+								<button class="sound-add-button" id="add-song-button" type="button" title="컴퓨터에서 오디오 파일 선택">♫ 음악 추가</button>
+								<input class="visually-hidden" id="local-song-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" multiple aria-label="컴퓨터에서 오디오 파일 선택">
+								<button class="sound-add-button" id="add-sound-button" type="button">＋ 배경음 추가</button>
+							</div>
+						</div>
+						<div class="sound-list">
+							<div class="sound-row sound-row-default" data-sound="rain">
+								<span class="sound-emoji" aria-hidden="true">☔</span><span class="sound-name">빗소리<small>부드러운 빗소리</small></span>
+								<button class="sound-toggle" type="button" aria-label="빗소리 재생" aria-pressed="false">▶</button>
+								<label class="visually-hidden" for="volume-rain">빗소리 음량</label><input id="volume-rain" class="volume-slider" type="range" min="0" max="100" value="35" aria-label="빗소리 음량">
+								<button class="sound-remove" type="button" aria-label="빗소리 제거" title="빗소리 제거">×</button>
+							</div>
+							<div class="sound-row sound-row-default" data-sound="cafe">
+								<span class="sound-emoji" aria-hidden="true">☕</span><span class="sound-name">카페<small>카페 분위기</small></span>
+								<button class="sound-toggle" type="button" aria-label="카페 소리 재생" aria-pressed="false">▶</button>
+								<label class="visually-hidden" for="volume-cafe">카페 소리 음량</label><input id="volume-cafe" class="volume-slider" type="range" min="0" max="100" value="25" aria-label="카페 소리 음량">
+								<button class="sound-remove" type="button" aria-label="카페 소리 제거" title="카페 소리 제거">×</button>
+							</div>
+							<div class="sound-row sound-row-default" data-sound="forest">
+								<span class="sound-emoji" aria-hidden="true">🌿</span><span class="sound-name">숲<small>숲속 새소리</small></span>
+								<button class="sound-toggle" type="button" aria-label="숲 소리 재생" aria-pressed="false">▶</button>
+								<label class="visually-hidden" for="volume-forest">숲 소리 음량</label><input id="volume-forest" class="volume-slider" type="range" min="0" max="100" value="30" aria-label="숲 소리 음량">
+								<button class="sound-remove" type="button" aria-label="숲 소리 제거" title="숲 소리 제거">×</button>
+							</div>
+							<div class="sound-row sound-row-default" data-sound="waves">
+								<span class="sound-emoji" aria-hidden="true">🌊</span><span class="sound-name">파도<small>바다 파도소리</small></span>
+								<button class="sound-toggle" type="button" aria-label="파도 소리 재생" aria-pressed="false">▶</button>
+								<label class="visually-hidden" for="volume-waves">파도 소리 음량</label><input id="volume-waves" class="volume-slider" type="range" min="0" max="100" value="30" aria-label="파도 소리 음량">
+								<button class="sound-remove" type="button" aria-label="파도 소리 제거" title="파도 소리 제거">×</button>
+							</div>
+						</div>
+						<button class="restore-sounds-button" id="restore-default-sounds" type="button" hidden>↺ 기본 배경음 복원</button>
+						<dialog class="sound-dialog" id="sound-dialog" aria-labelledby="sound-dialog-title">
+							<form id="add-sound-form">
+								<div class="sound-dialog-heading">
+									<div><p class="eyebrow">새로운 분위기 만들기</p><h3 id="sound-dialog-title">배경음 추가</h3></div>
+									<button class="sound-dialog-close" id="close-sound-dialog" type="button" aria-label="닫기">×</button>
+								</div>
+								<label class="sound-select-label" for="sound-preset">배경음 선택</label>
+								<select id="sound-preset" required></select>
+								<p class="sound-dialog-note" id="sound-dialog-note">모든 소리는 브라우저에서 생성됩니다. 별도의 다운로드가 필요 없습니다.</p>
+								<div class="sound-dialog-actions">
+									<button class="button button-secondary" id="cancel-add-sound" type="button">취소</button>
+									<button class="button button-primary" id="confirm-add-sound" type="submit">＋ 배경음 추가</button>
+								</div>
+							</form>
+						</dialog>
+					</section>
+				</div>
+
+				<section class="tasks-panel panel" aria-labelledby="tasks-heading">
+					<div class="panel-heading tasks-heading-row">
+						<div><p class="eyebrow">오늘 할 일 정리하기</p><h2 id="tasks-heading">학습 목록 <span class="task-count" id="task-count">0</span></h2></div>
+						<span class="tasks-aside">작은 걸음도 소중합니다.</span>
+					</div>
+					<form class="task-form" id="task-form">
+						<label class="visually-hidden" for="task-input">새 학습 할 일</label>
+						<input id="task-input" type="text" maxlength="120" placeholder="오늘 무엇을 공부할까요?" autocomplete="off" required>
+						<label class="visually-hidden" for="task-target">목표 포모도로</label>
+						<div class="target-input"><input id="task-target" type="number" min="1" max="20" value="1" inputmode="numeric"><span>🍅</span></div>
+						<button class="button button-add" type="submit" aria-label="할 일 추가">＋ <span>추가</span></button>
+					</form>
+					<ul class="task-list" id="task-list" aria-live="polite"></ul>
+					<p class="empty-tasks" id="empty-tasks">새로운 시작입니다. 작고 쉬운 할 일을 하나 추가해 보세요.</p>
+				</section>
+
+				<section class="history-panel panel" aria-labelledby="history-heading">
+					<div class="panel-heading compact-heading">
+						<div><p class="eyebrow">최근 집중 기록</p><h2 id="history-heading">세션 기록</h2></div>
+						<span class="history-count" id="history-count">오늘 0회</span>
+					</div>
+					<ul class="history-list" id="history-list"></ul>
+					<p class="empty-history" id="empty-history">완료한 집중 세션이 여기에 표시됩니다.</p>
+				</section>
+			</div>
+		</main>
+
+		<footer class="footer-note"><span>포커스스페이스</span><span>학습 사이에 한숨 돌려 보세요.</span><span>다음 좋은 시간을 위해</span></footer>
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	</div>
+</body>
+</html>
