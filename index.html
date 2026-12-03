@@ -106,10 +106,10 @@
 						</div>
 						<div class="sound-list">
 							<div class="sound-row sound-row-default" data-sound="rain">
-								<span class="sound-emoji" aria-hidden="true">☔</span><span class="sound-name">빗소리<small>부드러운 빗소리</small></span>
-								<button class="sound-toggle" type="button" aria-label="빗소리 재생" aria-pressed="false">▶</button>
-								<label class="visually-hidden" for="volume-rain">빗소리 음량</label><input id="volume-rain" class="volume-slider" type="range" min="0" max="100" value="35" aria-label="빗소리 음량">
-								<button class="sound-remove" type="button" aria-label="빗소리 제거" title="빗소리 제거">×</button>
+								<span class="sound-emoji" aria-hidden="true">♫</span><span class="sound-name">음악<small>nhac.mp3 반복 재생</small></span>
+								<button class="sound-toggle" type="button" aria-label="음악 재생" aria-pressed="false">▶</button>
+								<label class="visually-hidden" for="volume-rain">음악 음량</label><input id="volume-rain" class="volume-slider" type="range" min="0" max="100" value="35" aria-label="음악 음량">
+								<button class="sound-remove" type="button" aria-label="음악 제거" title="음악 제거">×</button>
 							</div>
 							<div class="sound-row sound-row-default" data-sound="cafe">
 								<span class="sound-emoji" aria-hidden="true">☕</span><span class="sound-name">카페<small>카페 분위기</small></span>
@@ -130,6 +130,9 @@
 								<button class="sound-remove" type="button" aria-label="파도 소리 제거" title="파도 소리 제거">×</button>
 							</div>
 						</div>
+						<audio id="rain-piano-audio" loop preload="none" hidden>
+							<source src="nhac.mp3" type="audio/mpeg">
+						</audio>
 						<button class="restore-sounds-button" id="restore-default-sounds" type="button" hidden>↺ 기본 배경음 복원</button>
 						<dialog class="sound-dialog" id="sound-dialog" aria-labelledby="sound-dialog-title">
 							<form id="add-sound-form">
@@ -179,5 +182,6 @@
 		<footer class="footer-note"><span>포커스스페이스</span><span>학습 사이에 한숨 돌려 보세요.</span><span>다음 좋은 시간을 위해</span></footer>
 		<div class="toast" id="toast" role="status" aria-live="polite"></div>
 	</div>
+</audio>
 </body>
 </html>

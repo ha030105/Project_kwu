@@ -17,7 +17,7 @@
     longBreak: { title: 'Long break', caption: 'YOU HAVE EARNED THIS', subtitle: 'Step away for a while.' },
   };
   const SOUND_PROFILES = {
-    rain: { title: 'Rain', filter: 'highpass', frequency: 750, q: .35 },
+    rain: { title: 'Rain', filter: 'lowpass', frequency: 900, q: .35 },
     cafe: { title: 'Café', filter: 'bandpass', frequency: 680, q: .7 },
     forest: { title: 'Forest birds', filter: 'lowpass', frequency: 850, q: .35 },
     waves: { title: 'Ocean waves', filter: 'lowpass', frequency: 380, q: .35 },
@@ -509,13 +509,13 @@
     });
   }
 
-  function createNoiseBuffer(context) {
+  function createNoiseBuffer(context, smoothing = .18) {
     const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
     const data = buffer.getChannelData(0);
     let previous = 0;
     for (let index = 0; index < data.length; index += 1) {
       const white = Math.random() * 2 - 1;
-      previous = previous * .18 + white * .82;
+      previous = previous * smoothing + white * (1 - smoothing);
       data[index] = previous;
     }
     return buffer;
@@ -535,9 +535,9 @@
     filter.frequency.value = profile.frequency;
     filter.Q.value = profile.q;
     channelGain.gain.value = Number($(`#volume-${name}`).value) / 100 * .25;
-    source.connect(filter);
 
     const nodes = { source, filter, channelGain, extras: [], timers: [], row };
+    source.connect(filter);
     if (name === 'waves') {
       const swell = context.createGain();
       const lfo = context.createOscillator();
@@ -850,9 +850,10 @@
 
   function setSoundButton(row, playing, name) {
     const button = $('.sound-toggle', row);
+    const soundTitle = name === 'rain' ? 'nhac.mp3' : `${SOUND_PROFILES[name].title.toLowerCase()} ambience`;
     button.textContent = playing ? 'Ⅱ' : '▶';
     button.setAttribute('aria-pressed', String(playing));
-    button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${SOUND_PROFILES[name].title.toLowerCase()} ambience`);
+    button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${soundTitle}`);
   }
 
   function bindSoundChannel(row) {
@@ -860,18 +861,27 @@
     const volume = $(`#volume-${name}`);
     const savedSound = readStorage(STORAGE_KEYS.sound, {});
     volume.value = String(savedSound[name] === undefined ? Number(volume.value) : clamp(savedSound[name], 0, 100));
+    if (name === 'rain') $('#rain-piano-audio').volume = Number(volume.value) / 100;
     const button = $('.sound-toggle', row);
     button.addEventListener('click', async () => {
       if (button.disabled) return;
       button.disabled = true;
       try {
-        await ensureAudioContext();
         const playing = button.getAttribute('aria-pressed') === 'true';
-        if (playing) stopSound(name);
-        else buildSound(name, row);
+        if (name === 'rain') {
+          const player = $('#rain-piano-audio');
+          if (playing) player.pause();
+          else await player.play();
+        } else {
+          await ensureAudioContext();
+          if (playing) stopSound(name);
+          else buildSound(name, row);
+        }
         setSoundButton(row, !playing, name);
       } catch {
-        showToast('Ambient sound is not supported by this browser.');
+        showToast(name === 'rain'
+          ? 'Unable to play nhac.mp3. Check that the file is beside index.html.'
+          : 'Ambient sound is not supported by this browser.');
       } finally {
         button.disabled = false;
       }
@@ -880,8 +890,12 @@
       const preferences = readStorage(STORAGE_KEYS.sound, {});
       preferences[name] = Number(volume.value);
       writeStorage(STORAGE_KEYS.sound, preferences);
-      const channel = soundChannels.get(name);
-      if (channel) channel.channelGain.gain.setTargetAtTime(Number(volume.value) / 100 * .25, audioContext.currentTime, .04);
+      if (name === 'rain') {
+        $('#rain-piano-audio').volume = Number(volume.value) / 100;
+      } else {
+        const channel = soundChannels.get(name);
+        if (channel) channel.channelGain.gain.setTargetAtTime(Number(volume.value) / 100 * .25, audioContext.currentTime, .04);
+      }
     });
     const removeButton = $('.sound-remove', row);
     if (removeButton) {
@@ -905,6 +919,11 @@
   function deleteDefaultSound(name, row) {
     if (!DEFAULT_SOUND_IDS.includes(name)) return;
     stopSound(name);
+    if (name === 'rain') {
+      const player = $('#rain-piano-audio');
+      player.pause();
+      setSoundButton(row, false, name);
+    }
     const removedDefaults = readStorage(STORAGE_KEYS.removedDefaultSounds, []);
     const savedRemovals = Array.isArray(removedDefaults) ? removedDefaults : [];
     if (!savedRemovals.includes(name)) savedRemovals.push(name);
@@ -1110,6 +1129,7 @@
     updateSessionLabel();
     window.addEventListener('beforeunload', () => {
       soundChannels.forEach((_, name) => stopSound(name));
+      $('#rain-piano-audio').pause();
       localSongPlayers.forEach(({ player, objectUrl }) => {
         player.pause();
         URL.revokeObjectURL(objectUrl);
